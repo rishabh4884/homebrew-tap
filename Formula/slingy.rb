@@ -21,14 +21,22 @@ class Slingy < Formula
 
     assert_match "slingy dashboard", shell_output("#{bin}/slingy --help")
     (testpath/"job.py").write "print(6 * 7)\n"
-    definition = shell_output("#{bin}/slingy draft job.py --expect 42")
-    assert_match "minimum 42 maximum 42", definition
-    refute_path_exists testpath/".slingy"
+    definition = <<~SLINGY
+      slingy 1
+      project "tapcheck"
+      runtime py { using "cpython" version "3" }
+      task main { run @py "job.py" }
+      check answer {
+          for @main
+          expect metric "stdout.number" { minimum 42 maximum 42 }
+          timeout 10s
+      }
+    SLINGY
 
     (testpath/".slingy").write definition
     assert_equal definition, shell_output("#{bin}/slingy show --raw")
     assert_match "Static checks passed", shell_output("#{bin}/slingy validate")
-    assert_match "Python preview", shell_output("#{bin}/slingy run --preview")
+    assert_match "stdout.number", shell_output("#{bin}/slingy show @answer")
     assert_equal definition, (testpath/".slingy").read
   end
 end

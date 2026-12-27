@@ -30,3 +30,20 @@ jobs:
           brew install --build-from-source rishabh4884/tap/slingy
           brew test rishabh4884/tap/slingy
           slingy --version
+
+      # The Linux formula sandbox restricts reads of ancestor directories.
+      # Exercise full project location checks on a disposable runner path.
+      - name: Verify the installed binary can draft and preview a task
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$(mktemp -d "$RUNNER_TEMP/slingy-test.XXXXXXXX")"
+          printf 'print(6 * 7)\n' > job.py
+          slingy draft job.py --expect 42 > proposed.txt
+          grep -F 'minimum 42 maximum 42' proposed.txt
+          test ! -e .slingy
+          cp proposed.txt .slingy
+          slingy validate
+          slingy show --raw | cmp - proposed.txt
+          slingy run --preview | grep -F 'Python preview'
+          cmp .slingy proposed.txt
