@@ -1,9 +1,9 @@
 class Slingy < Formula
   desc "Inspect project dependencies and verify local Python environments"
   homepage "https://github.com/rishabh4884/slingy"
-  url "https://github.com/rishabh4884/slingy/archive/refs/tags/v0.1.0-alpha.1.tar.gz"
-  version "0.1.0-alpha.1"
-  sha256 "f62dc9aef8ff673db8588a89e4b4438b61d9eda563025daa8332f07276cbd535"
+  url "https://github.com/rishabh4884/slingy/archive/refs/tags/v0.1.0-alpha.2.tar.gz"
+  version "0.1.0-alpha.2"
+  sha256 "6056b92a46d370b143dcefefff02315a70f467d3ba4164b4fbb57a1e33eee134"
   license "MIT"
 
   depends_on "rust" => :build
@@ -19,10 +19,16 @@ class Slingy < Formula
   test do
     assert_equal "slingy #{version}", shell_output("#{bin}/slingy --version").strip
 
-    definition = "slingy 1 project \"tapcheck\"\n"
+    assert_match "slingy dashboard", shell_output("#{bin}/slingy --help")
+    (testpath/"job.py").write "print(6 * 7)\n"
+    definition = shell_output("#{bin}/slingy draft job.py --expect 42")
+    assert_match "minimum 42 maximum 42", definition
+    refute_path_exists testpath/".slingy"
+
     (testpath/".slingy").write definition
     assert_equal definition, shell_output("#{bin}/slingy show --raw")
     assert_match "Static checks passed", shell_output("#{bin}/slingy validate")
+    assert_match "Python preview", shell_output("#{bin}/slingy run --preview")
     assert_equal definition, (testpath/".slingy").read
   end
 end

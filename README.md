@@ -15,7 +15,11 @@ This tap builds the experimental CLI from a [tagged source archive](https://gith
 
 ## Try it
 
-Run `slingy inspect .` in a Python or Rust project. Inspection leaves the project untouched and runs no project code. Use the [command guide](https://github.com/rishabh4884/slingy/blob/main/docs/commands.md) for supported tasks, local approvals and platform requirements.
+Run `slingy inspect .` in a Python or Rust project. Inspection leaves the project untouched and runs no project code. Open `slingy dashboard` to review the project, explore its definition and see the last selected checkpoint.
+
+With a trusted standalone Python script, you can [check an answer and test an independent edit](https://github.com/rishabh4884/slingy#from-a-python-file-to-a-working-checkpoint). File experiments require a small, idle project outside Git. The one-off experiment check uses the system Python standard library.
+
+Use the [command guide](https://github.com/rishabh4884/slingy/blob/main/docs/commands.md) for supported tasks, local approvals and platform requirements.
 
 ## Update or remove
 
